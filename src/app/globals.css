@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --brand-navy: #0F172A;
+    --brand-indigo: #2563EB;
+    --surface-canvas: #F8FAFC;
+    --surface-border: #E2E8F0;
+  }
+
+  body {
+    @apply bg-surface-canvas text-slate-800 antialiased font-sans;
+    min-height: 100vh;
+  }
+}
+
+/* Tabular figures for numerical mark sheets, rolls, and calculation registers */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
