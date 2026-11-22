@@ -1,15 +1,15 @@
-# Acadexa — Master Development Roadmap
+# Acadexa — Master Development Plan & Milestones
 
 **Project:** Acadexa  
-**Document Version:** 1.0.0-PROD-PHASE0  
+**Document Version:** 1.1.0-CONSOLIDATED  
 **Status:** APPROVED FOR PLANNING  
 **Methodology:** Phased Milestone Engineering with Strict Quality Gates
 
 ---
 
-## Roadmap Overview
+## 1. 8-Phase Master Execution Roadmap
 
-Acadexa follows an 8-phase progressive construction plan. A phase cannot be marked complete until its **Exit Conditions** are formally verified through automated tests, security scans, and acceptance sign-offs.
+Acadexa follows a disciplined 8-phase construction plan. A phase cannot be marked complete until its **Exit Conditions** are formally verified through automated tests, security scans, and acceptance sign-offs.
 
 ```mermaid
 flowchart LR
@@ -24,10 +24,10 @@ flowchart LR
 
 ---
 
-## Phase 0: Planning, Foundation & Verification (CURRENT PHASE)
+### Phase 0: Planning, Foundation & Verification (CURRENT PHASE — COMPLETED)
 * **Goals:** Audit workstation and remote environments, verify MCP integrations, create complete architectural, database, role, UI, and engineering specifications.
 * **Dependencies:** Node.js, Git, Supabase MCP, Google Stitch MCP.
-* **Deliverables:** Complete documentation suite (`docs/`), baseline `.gitignore`, `.env.example`, project `README.md`.
+* **Deliverables:** Complete consolidated documentation suite (`docs/`), baseline `.gitignore`, `.env.example`, project `README.md`.
 * **Exit Conditions:**
   * All documentation cross-verified with zero architectural contradictions.
   * Supabase development connection verified.
@@ -36,7 +36,7 @@ flowchart LR
 
 ---
 
-## Phase 1: Design System & Multi-Tenant Authentication
+### Phase 1: Design System & Multi-Tenant Authentication
 * **Estimated Duration:** 7 Days
 * **Goals:** Initialize Next.js 15 App Router project, configure Tailwind CSS design system tokens, implement Supabase Auth with multi-tenant session context and role-based route middleware.
 * **Dependencies:** Phase 0 completion.
@@ -60,12 +60,12 @@ flowchart LR
 
 ---
 
-## Phase 2: School Administration & Database Foundation
+### Phase 2: School Administration & Database Foundation
 * **Estimated Duration:** 10 Days
 * **Goals:** Apply foundational PostgreSQL migrations, enable RLS across all tables, build school configuration, academic year, class/section, student, and teacher management modules.
 * **Dependencies:** Phase 1 completion.
 * **Deliverables:**
-  * Initial database migrations (000001_initial_schema.sql) with RLS policies.
+  * Initial database migrations (`000001_initial_schema.sql`) with RLS policies.
   * Admin console for School Configuration and Academic Years.
   * Class and Section manager with teacher assignment.
   * Student directory with admission workflow and CSV bulk import.
@@ -76,7 +76,7 @@ flowchart LR
 
 ---
 
-## Phase 3: Role-Specific Dashboards
+### Phase 3: Role-Specific Dashboards
 * **Estimated Duration:** 8 Days
 * **Goals:** Build optimized, responsive dashboards tailored to Principal, Administrator, Teacher, Student, and Parent personas.
 * **Dependencies:** Phase 2 completion.
@@ -91,7 +91,7 @@ flowchart LR
 
 ---
 
-## Phase 4: Attendance & Communication
+### Phase 4: Attendance & Communication
 * **Estimated Duration:** 8 Days
 * **Goals:** Implement daily student attendance recording, teacher attendance logging, and the institutional notices/announcements feed.
 * **Dependencies:** Phase 3 completion.
@@ -106,7 +106,7 @@ flowchart LR
 
 ---
 
-## Phase 5: Examinations, Marks & CBSE Report Cards
+### Phase 5: Examinations, Marks & CBSE Report Cards
 * **Estimated Duration:** 12 Days
 * **Goals:** Implement examination term scheduling, high-speed tabular marks entry, automated grade calculation, and printable CBSE report card generation.
 * **Dependencies:** Phase 4 completion.
@@ -121,7 +121,7 @@ flowchart LR
 
 ---
 
-## Phase 6: Testing, Security Hardening & Performance Optimization
+### Phase 6: Testing, Security Hardening & Performance Optimization
 * **Estimated Duration:** 7 Days
 * **Goals:** Comprehensive security penetration testing, RLS boundary verification, load testing, and accessibility auditing.
 * **Dependencies:** Phase 5 completion.
@@ -133,7 +133,7 @@ flowchart LR
 
 ---
 
-## Phase 7: Deployment, Pilot Launch & Production Readiness
+### Phase 7: Deployment, Pilot Launch & Production Readiness
 * **Estimated Duration:** 5 Days
 * **Goals:** Deploy to Vercel production, configure custom domain with SSL, onboard pilot CBSE school (500–1,000 students), and establish operational runbooks.
 * **Dependencies:** Phase 6 completion.
@@ -142,3 +142,42 @@ flowchart LR
   * Supabase production branch with daily backup automation.
   * User onboarding guides and admin manual.
 * **Exit Conditions:** Successful live sign-in and attendance recording by pilot school staff.
+
+---
+
+## 2. Google Stitch UI Screen Generation Plan
+
+When Google Stitch OAuth credentials are authenticated, the following screens will be generated in priority sequence:
+
+| Priority | Screen Name | Role | Core Layout & Features |
+|---|---|---|---|
+| **P1** | **Principal Executive Dashboard** | Principal | Metrics ribbon (Attendance %, Fees %, Faculty Count), live announcements, school alert feed. |
+| **P2** | **Teacher Class Attendance Register** | Teacher | Section selector, date picker, quick roll-call toggle buttons, submit button with confirmation modal. |
+| **P3** | **Teacher Marks Entry Sheet** | Teacher | Tabular marks input grid, max marks banner, autosave indicator, draft vs. submit action bar. |
+| **P4** | **Student & Guardian Portal** | Parent / Student | Child switcher tab, attendance calendar gauge, terminal exam report card preview, notice board. |
+| **P5** | **Admin School Configuration & Session Setup** | Admin | Academic year management form, class/section tree, staff assignment matrix. |
+| **P6** | **CBSE Standard Report Card Template** | All | Printable PDF-ready layout with school crest, scholastic breakdown, co-scholastic grades, attendance, and signatures. |
+
+---
+
+## 3. Git Branching & Release Strategy (ADR 5 Synthesis)
+
+To guarantee release stability, Acadexa follows a **Trunk-Based / Protected Branch Workflow**:
+* `main`: Strictly protected production branch. Direct pushes blocked. Automated deployment to Vercel Production.
+* `develop`: Integration branch for completed features.
+* `feature/<phase>-<module>`: Ephemeral development branches (e.g., `feature/phase1-auth`).
+* Conventional Commits enforced (`feat:`, `fix:`, `docs:`, `chore:`, `test:`).
+
+---
+
+## 4. Testing & Quality Assurance Strategy (ADR 6 Synthesis)
+
+* **Unit Testing (Vitest):** Core mathematical and business calculations:
+  * CBSE 9-point and 8-point grading scale conversions.
+  * Internal assessment vs. theory marks weightage aggregation.
+  * Student attendance percentage and shortfall detection.
+* **Integration Testing (Vitest + Supabase Local/Mock):**
+  * Server Action authorization and Zod schema parsing.
+  * Multi-tenant RLS isolation validation (confirming a query for School A cannot read School B data).
+* **End-to-End Testing (Playwright):**
+  * Critical user journeys: Login, Class Teacher attendance submission, Marks entry, Report card generation.

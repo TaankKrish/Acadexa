@@ -1,7 +1,7 @@
 # Acadexa — Product Requirements Document (PRD)
 
 **Project:** Acadexa  
-**Document Version:** 1.0.0-PROD-PHASE0  
+**Document Version:** 1.1.0-CONSOLIDATED  
 **Status:** APPROVED FOR PLANNING  
 **Target Market:** Private CBSE Schools in India (500–2,000 students per school)  
 **Deployment Model:** B2B Multi-tenant SaaS
@@ -14,7 +14,7 @@
 Acadexa is an enterprise-grade, multi-tenant School ERP SaaS engineered specifically for private Central Board of Secondary Education (CBSE) schools across India. Acadexa provides an intuitive, reliable, and real-time operating system for educational institutions—unifying school administration, academic tracking, student attendance, examination lifecycles, and guardian communication into a single, high-performance platform.
 
 ### 1.2 Problem Statement
-Most Indian CBSE schools with 500–2,000 students struggle with one of two extremes:
+Most Indian CBSE schools with 500–2,000 students struggle with one of three extremes:
 1. **Outdated, fragmented legacy desktop software:** Local client-server software (often running on unbacked-up school office PCs) lacking cloud access, mobile responsiveness, and modern security.
 2. **Bloated, generic international ERPs:** Over-complicated platforms not designed for CBSE terminology, grading scales, continuous assessment formats, and local academic calendar structures.
 3. **Manual paperwork & Excel sprawl:** Attendance registers, terminal exam mark sheets, and parent notice circulars managed manually, leading to calculation discrepancies, administrative delays, and lost records.
@@ -37,7 +37,7 @@ Unlike generic ERPs, Acadexa emphasizes simplicity, speed, airtight multi-tenant
 
 ## 2. User Roles & Personas
 
-Acadexa serves five distinct user roles with strict boundary controls:
+Acadexa serves five distinct user roles with strict boundary controls. Crucially, **user identity is decoupled from institutional school memberships** (Architecture Decision): a single authenticated user may belong to multiple schools or hold multiple roles (e.g., a teacher who is also a parent in the same school) without account duplication.
 
 | Role | Persona & Responsibilities | Core Objectives |
 |---|---|---|

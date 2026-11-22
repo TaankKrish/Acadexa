@@ -1,10 +1,11 @@
-# Acadexa — Database Schema Design (Planning Specification)
+# Acadexa — Database Architecture & Schema Specification
 
 **Project:** Acadexa  
-**Document Version:** 1.0.0-PROD-PHASE0  
+**Document Version:** 1.1.0-CONSOLIDATED  
 **Status:** ARCHITECTURAL SPECIFICATION (PLANNING ONLY)  
 **Database Target:** PostgreSQL 16 (Supabase)  
-**Note:** *This is a planning specification. No tables or migrations are to be created in the database during Phase 0.*
+**Security Standard:** Mandatory Row Level Security (RLS) on 100% of Tenant Tables  
+**Note:** *This is an architectural planning specification. No tables or migrations are to be created in the database during Phase 0.*
 
 ---
 
@@ -308,12 +309,32 @@ erDiagram
 
 ---
 
-## 4. Special Scenarios & Modeling Edge Cases
+## 4. Row Level Security (RLS) Policy Implementation Patterns
 
-1. **A User Belonging to Multiple Schools:** Supported through `profiles` &rarr; `school_memberships`. The user has a single Supabase Auth identity, but independent roles per school.
-2. **A Parent Having Multiple Children in Different Classes:** Supported through `student_guardians` junction table. The parent dashboard queries all students linked to `guardian_profile_id`.
-3. **A Teacher Teaching Multiple Classes or Subjects:** Handled via `subject_assignments` (e.g., Mr. Sharma teaches Mathematics to Class 9-A, 9-B, and 10-A).
-4. **Academic Year Archival:** Historical data remains immutable because `student_enrollments`, `marks`, and `attendance` link directly to specific `academic_year_id`s.
+Every table containing `school_id` enables RLS and binds to `auth.current_school_id()`:
+
+```sql
+-- 1. Enable RLS
+ALTER TABLE students ENABLE ROW LEVEL SECURITY;
+
+-- 2. Tenant isolation base policy
+CREATE POLICY tenant_isolation_policy ON students
+FOR ALL
+USING (school_id = auth.current_school_id())
+WITH CHECK (school_id = auth.current_school_id());
+
+-- 3. Guardian access policy for linked children
+CREATE POLICY guardian_student_access_policy ON students
+FOR SELECT
+USING (
+  school_id = auth.current_school_id()
+  AND EXISTS (
+    SELECT 1 FROM student_guardians sg
+    WHERE sg.student_id = students.id
+      AND sg.guardian_profile_id = auth.uid()
+  )
+);
+```
 
 ---
 
