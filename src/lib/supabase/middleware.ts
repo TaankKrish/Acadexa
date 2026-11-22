@@ -2,9 +2,16 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "@/lib/env";
 
+/** Routes that require authentication */
+const PROTECTED_PREFIXES = ["/dashboard"];
+
+/** Routes that should redirect to dashboard if already authenticated */
+const AUTH_ROUTES = ["/login", "/signup", "/forgot-password"];
+
 /**
  * Refreshes the user's Supabase authentication session and synchronizes cookies.
  * Enforces protected route boundary redirects at the edge.
+ * Redirects authenticated users away from auth pages.
  */
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -38,13 +45,28 @@ export async function updateSession(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser();
 
+    const pathname = request.nextUrl.pathname;
+
     // Protected Route Boundary:
     // If the path is under /dashboard and the user is not authenticated, redirect to /login.
-    const isDashboardRoute = request.nextUrl.pathname.startsWith("/dashboard");
-    if (isDashboardRoute && !user) {
+    const isProtectedRoute = PROTECTED_PREFIXES.some((prefix) =>
+      pathname.startsWith(prefix)
+    );
+    if (isProtectedRoute && !user) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = "/login";
-      redirectUrl.searchParams.set("redirect", request.nextUrl.pathname);
+      redirectUrl.searchParams.set("redirect", pathname);
+      return NextResponse.redirect(redirectUrl);
+    }
+
+    // Auth Route Boundary:
+    // If the user is already authenticated and tries to visit login/signup/forgot-password,
+    // redirect them to the dashboard.
+    const isAuthRoute = AUTH_ROUTES.some((route) => pathname === route);
+    if (isAuthRoute && user) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = "/dashboard";
+      redirectUrl.search = "";
       return NextResponse.redirect(redirectUrl);
     }
 

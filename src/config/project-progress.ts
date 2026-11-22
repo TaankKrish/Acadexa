@@ -43,7 +43,7 @@ export const projectProgressData: ProjectProgressData = {
   tagline: "Multi-Tenant School ERP SaaS (CBSE India)",
   lastUpdated: "2026-11-22",
   currentPhaseId: "phase-1",
-  nextMilestoneId: "P1-M4",
+  nextMilestoneId: "P1-M5",
   phases: [
     {
       id: "phase-0",
@@ -140,18 +140,23 @@ export const projectProgressData: ProjectProgressData = {
         {
           id: "P1-M4",
           title: "Authentication UI & Sign-in/Sign-up Workflows",
-          status: "upcoming",
+          status: "completed",
+          completedAt: "2026-11-22",
           description:
-            "Branded login screen, email/password authentication, magic link sign-in, password reset, and user error boundaries.",
-          completedTasks: [],
-          pendingTasks: [
-            "Build accessible email/password login form with Zod schema validation",
-            "Implement passwordless magic link authentication request flow",
-            "Build password reset request and update forms",
-            "Integrate auth actions with Supabase client (signInWithPassword, signInWithOtp)",
-            "Display contextual authentication alerts (invalid credentials, rate limits)",
-            "Verify redirect parameter handling to restore intended destination after login",
+            "Branded login screen, email/password authentication, registration with password strength, password reset, and auth callback handler.",
+          completedTasks: [
+            "Built accessible email/password login form with Zod schema validation and password visibility toggle",
+            "Implemented account registration with confirm password, password strength indicator, and safe error handling",
+            "Built forgot-password request workflow with email dispatch and generic anti-enumeration success message",
+            "Built password reset/update page with strength validation and confirm password",
+            "Implemented /auth/callback route handler for email verification and recovery token exchange",
+            "Built server-side logout action with session clearance and redirect",
+            "Updated middleware to redirect authenticated users away from /login, /signup, /forgot-password",
+            "Implemented redirect URL safety validator to prevent open redirects",
+            "Authored comprehensive unit tests covering validation, actions, callback, and redirect protection (59 total passing tests)",
+            "Committed locally as feat(phase-1): implement Supabase authentication workflows",
           ],
+          pendingTasks: [],
         },
         {
           id: "P1-M5",

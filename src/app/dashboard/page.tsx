@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { logoutAction } from "@/lib/auth/actions";
 import { AppShell } from "@/components/layout/AppShell";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { ShieldCheck, LogOut, LayoutDashboard } from "lucide-react";
+import { ShieldCheck, LayoutDashboard } from "lucide-react";
 
 export default async function DashboardPage() {
   const { user, isAuthenticated } = await getCurrentUser();
@@ -26,7 +26,7 @@ export default async function DashboardPage() {
 
   return (
     <AppShell
-      title="Protected Application Entry"
+      title="Dashboard"
       schoolName="Acadexa Platform"
       role="Authenticated User"
       navItems={navItems}
@@ -46,9 +46,9 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Session Infrastructure Status</CardTitle>
+            <CardTitle>Session Information</CardTitle>
             <CardDescription>
-              Phase 1 / Milestone 3 — Next.js 15 App Router + Supabase SSR
+              Phase 1 / Milestone 4 — Authentication Active
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -64,12 +64,11 @@ export default async function DashboardPage() {
             </div>
 
             <div className="pt-2">
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/">
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Return to Home
-                </Link>
-              </Button>
+              <form action={logoutAction}>
+                <Button variant="outline" size="sm" type="submit">
+                  Sign out
+                </Button>
+              </form>
             </div>
           </CardContent>
         </Card>
