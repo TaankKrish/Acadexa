@@ -39,19 +39,19 @@
 
 ---
 
-## 3. Supabase Client Integration
+## 3. Supabase Client & SSR Session Integration
 
-* **Server Components & Server Actions:** Always use `@supabase/ssr` with Next.js cookie handling:
-  ```typescript
-  import { createServerClient } from '@/lib/supabase/server';
-  const supabase = await createServerClient();
-  ```
-* **Browser Components:** Use the singleton browser client:
-  ```typescript
-  import { createBrowserClient } from '@/lib/supabase/client';
-  const supabase = createBrowserClient();
-  ```
+Acadexa implements official `@supabase/ssr` patterns for Next.js 15:
+
+* **Browser Client (`src/lib/supabase/client.ts`):** Singleton client initialized via `createBrowserClient(url, anonKey)` for interactive Client Components.
+* **Server Client (`src/lib/supabase/server.ts`):** Initialized via `createServerClient(url, anonKey, { cookies: { getAll, setAll } })` integrating with Next.js 15 async `cookies()` store. Used in Server Components, Server Actions, and Route Handlers.
+* **Session Verification Helper (`src/lib/supabase/auth.ts`):** Uses `auth.getUser()` for trusted server-side identity verification. `getSession()` alone is strictly prohibited for authorization decisions.
+* **Edge Middleware (`src/middleware.ts` & `src/lib/supabase/middleware.ts`):** 
+  - Refreshes expiring Supabase Auth tokens on incoming requests.
+  - Synchronizes refreshed cookies across request and response objects.
+  - Intercepts unauthenticated navigation to protected paths (`/dashboard/*`) and issues HTTP 307 redirects to `/login`.
 * **Service Role Client:** Strictly restricted to background cron jobs or administrative provisioning scripts running in isolated server contexts. **Never** expose the service role key to the browser.
+* **Multi-Tenant Security Boundaries:** User identity (`auth.users`) is completely separate from school membership. Tenant context cannot be accepted from URL parameters; it must be verified against database records.
 
 ---
 
