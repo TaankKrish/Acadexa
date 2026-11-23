@@ -1,45 +1,82 @@
 /**
- * Multi-Tenant Security & Context Type Definitions
- * 
- * ARCHITECTURAL RULES (Source of Truth: docs/ARCHITECTURE.md):
- * 1. User Identity != School Membership.
+ * Multi-Tenant Security & Context Type Definitions for Acadexa
+ *
+ * ARCHITECTURAL PRINCIPLES (Source of Truth: docs/ARCHITECTURE.md):
+ * 1. User Identity != School Membership:
  *    A user in auth.users may belong to multiple schools with different roles.
- * 2. Tenant Context CANNOT be assumed from URL parameters or client input.
- *    It MUST be resolved and validated against verified database records.
+ * 2. Tenant Context CANNOT be assumed from client input or cookies without DB verification.
+ *    The selection cookie (acadexa_active_school) is only an advisory preference.
  * 3. PostgreSQL Row Level Security (RLS) is the ultimate enforcement boundary.
  */
 
-import type { UserRole } from "@/types";
+export type SchoolRole =
+  | "principal"
+  | "school_admin"
+  | "teacher"
+  | "student"
+  | "parent";
 
-export interface SchoolSummary {
+export type MembershipStatus = "active" | "suspended";
+
+export interface SchoolRecord {
   id: string;
   name: string;
   slug: string;
-  cbseAffiliationNumber?: string;
-  isActive: boolean;
+  board: string;
+  timezone: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface SchoolMembershipRecord {
   id: string;
-  profileId: string;
-  schoolId: string;
-  role: UserRole;
-  isActive: boolean;
-  school: SchoolSummary;
-}
-
-export interface ResolvedTenantContext {
-  schoolId: string;
-  role: UserRole;
-  schoolName: string;
-  profileId: string;
+  school_id: string;
+  user_id: string;
+  role: SchoolRole;
+  status: MembershipStatus;
+  created_at?: string;
+  updated_at?: string;
+  schools?: SchoolRecord | null;
 }
 
 /**
- * Future extension point: Resolves active tenant context for an authenticated user.
- * Will be implemented in Phase 1 / Milestone 4 & Phase 2 once database models are deployed.
+ * Clean summary of an available school membership for switching
  */
-export type TenantResolver = (
-  userId: string,
-  targetSchoolId?: string
-) => Promise<ResolvedTenantContext | null>;
+export interface AvailableSchoolMembership {
+  schoolId: string;
+  schoolName: string;
+  schoolSlug: string;
+  role: SchoolRole;
+  membershipId: string;
+}
+
+/**
+ * Server-verified active tenant context
+ */
+export interface ResolvedTenantContext {
+  userId: string;
+  schoolId: string;
+  schoolName: string;
+  schoolSlug: string;
+  role: SchoolRole;
+  membershipId: string;
+  availableSchools: AvailableSchoolMembership[];
+}
+
+/**
+ * Result of resolving tenant context on the server
+ */
+export type TenantContextResult =
+  | {
+      status: "authenticated";
+      context: ResolvedTenantContext;
+    }
+  | {
+      status: "no_school";
+      userId: string;
+      email?: string;
+      availableSchools: [];
+    }
+  | {
+      status: "unauthenticated";
+    };

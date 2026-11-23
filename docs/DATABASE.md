@@ -61,31 +61,51 @@ erDiagram
 
 ## 3. Core Entities Specification
 
-### 3.1 `schools` (Tenant Entity)
+### 3.1 `schools` (Tenant Entity — Phase 1 Implemented)
 * **Purpose:** Represents an independent school tenant on the platform.
 * **Columns:**
   * `id UUID PRIMARY KEY DEFAULT gen_random_uuid()`
   * `name TEXT NOT NULL`
   * `slug TEXT UNIQUE NOT NULL` (e.g., `delhi-public-school-rkp`)
-  * `cbse_affiliation_number TEXT`
-  * `school_code TEXT`
-  * `logo_url TEXT`
-  * `phone TEXT NOT NULL`
-  * `email TEXT NOT NULL`
-  * `address TEXT NOT NULL`
-  * `city TEXT NOT NULL`
-  * `state TEXT NOT NULL`
-  * `pincode TEXT NOT NULL`
-  * `is_active BOOLEAN DEFAULT true`
-  * `created_at TIMESTAMPTZ DEFAULT now()`
-  * `updated_at TIMESTAMPTZ DEFAULT now()`
+  * `board TEXT NOT NULL DEFAULT 'CBSE'`
+  * `timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata'`
+  * `created_at TIMESTAMPTZ NOT NULL DEFAULT now()`
+  * `updated_at TIMESTAMPTZ NOT NULL DEFAULT now()`
 * **Indexes:** `idx_schools_slug ON schools(slug)`
-* **RLS:** Read permitted to authenticated members of the school; updates restricted to platform super-admins and school principals.
+* **RLS Policies:**
+  * `select_active_member_schools`: Authenticated users can only read schools where `is_active_school_member(id) = true`.
+  * Public / Anon: Revoked all access.
+  * Mutations: Prohibited to authenticated users; reserved for administrative provisioning.
 
 ---
 
-### 3.2 `profiles` (User Identity)
-* **Purpose:** Global profile for each user, mapped 1:1 with Supabase `auth.users`.
+### 3.2 `school_memberships` (Multi-Tenant Junction — Phase 1 Implemented)
+* **Purpose:** Resolves an authenticated user's verified role and affiliation within one or more schools.
+* **Columns:**
+  * `id UUID PRIMARY KEY DEFAULT gen_random_uuid()`
+  * `school_id UUID NOT NULL REFERENCES schools(id) ON DELETE CASCADE`
+  * `user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE`
+  * `role TEXT NOT NULL CHECK (role IN ('principal', 'school_admin', 'teacher', 'student', 'parent'))`
+  * `status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended'))`
+  * `created_at TIMESTAMPTZ NOT NULL DEFAULT now()`
+  * `updated_at TIMESTAMPTZ NOT NULL DEFAULT now()`
+* **Constraints:**
+  * `school_memberships_user_school_unique UNIQUE (user_id, school_id)`
+* **Indexes:**
+  * `idx_memberships_user_id ON school_memberships(user_id)`
+  * `idx_memberships_school_id ON school_memberships(school_id)`
+  * `idx_memberships_user_status ON school_memberships(user_id, status)`
+* **RLS Policies:**
+  * `select_own_memberships`: Authenticated users can only read their own memberships (`user_id = auth.uid()`).
+  * Mutations: Prohibited to authenticated users; prevents self-enrollment or role self-escalation.
+* **RLS Helper Functions:**
+  * `is_active_school_member(lookup_school_id UUID) RETURNS BOOLEAN`: Evaluates whether `auth.uid()` has an `active` membership in `lookup_school_id` (`SECURITY DEFINER`, fixed `search_path = public, auth, pg_temp`).
+  * `has_school_role(lookup_school_id UUID, allowed_roles TEXT[]) RETURNS BOOLEAN`: Evaluates whether `auth.uid()` holds one of `allowed_roles` in `lookup_school_id` with `status = 'active'`.
+
+---
+
+### 3.3 `profiles` (User Profile Metadata — Future Extension)
+* **Purpose:** Global profile details (avatar, display preferences) mapped 1:1 with Supabase `auth.users`.
 * **Columns:**
   * `id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE`
   * `full_name TEXT NOT NULL`
@@ -94,21 +114,6 @@ erDiagram
   * `avatar_url TEXT`
   * `created_at TIMESTAMPTZ DEFAULT now()`
   * `updated_at TIMESTAMPTZ DEFAULT now()`
-* **RLS:** Users can read and update their own profile; school administrators can view profiles belonging to their school's memberships.
-
----
-
-### 3.3 `school_memberships` (Multi-Tenant Junction)
-* **Purpose:** Resolves a user's role and affiliation within one or more schools.
-* **Columns:**
-  * `id UUID PRIMARY KEY DEFAULT gen_random_uuid()`
-  * `profile_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE`
-  * `school_id UUID NOT NULL REFERENCES schools(id) ON DELETE CASCADE`
-  * `role user_role_enum NOT NULL` (`'principal'`, `'admin'`, `'teacher'`, `'student'`, `'parent'`)
-  * `is_active BOOLEAN DEFAULT true`
-  * `created_at TIMESTAMPTZ DEFAULT now()`
-* **Constraints:** `UNIQUE (profile_id, school_id, role)`
-* **Indexes:** `idx_memberships_lookup ON school_memberships(profile_id, school_id)`
 
 ---
 

@@ -79,29 +79,29 @@ Acadexa implements **Row-Level Multi-Tenancy** backed by PostgreSQL Row Level Se
 * **Instant Provisioning:** Onboarding a new school requires only an insert into `schools` without deploying schemas or running DDL migrations.
 * **Airtight Isolation:** The PostgreSQL kernel enforces tenant boundaries on every SELECT, INSERT, UPDATE, and DELETE statement.
 
-### 3.2 Tenant Identity & Context Resolution
-1. **User Profile & Memberships:** Every user profile has one or more records in `school_memberships`:
+### 3.2 Tenant Identity & Context Resolution (Phase 1 M5 Implementation)
+1. **User Identity & Multi-School Memberships:** Every user in `auth.users` can hold zero, one, or multiple memberships in `public.school_memberships`:
    ```sql
-   school_memberships (
-       id UUID PRIMARY KEY,
-       profile_id UUID REFERENCES profiles(id),
-       school_id UUID REFERENCES schools(id),
-       role user_role_enum NOT NULL,
-       is_active BOOLEAN DEFAULT true
-   )
+   CREATE TABLE public.school_memberships (
+       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+       school_id UUID NOT NULL REFERENCES public.schools(id) ON DELETE CASCADE,
+       user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+       role TEXT NOT NULL CHECK (role IN ('principal', 'school_admin', 'teacher', 'student', 'parent')),
+       status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended')),
+       created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+       updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+       CONSTRAINT school_memberships_user_school_unique UNIQUE (user_id, school_id)
+   );
    ```
-2. **Session Context Binding:**
-   * Upon login, Next.js Middleware reads the user's active `school_id` from a secure, HTTP-only cookie or custom JWT claims.
-   * If a user belongs to multiple schools, the application forces an explicit tenant selection before granting access to dashboard routes.
-3. **Database-Level Tenant Guard (`auth.current_school_id()`):**
-   A PostgreSQL helper function inspects the session context:
-   ```sql
-   CREATE OR REPLACE FUNCTION auth.current_school_id() 
-   RETURNS UUID AS $$
-     SELECT NULLIF(current_setting('request.jwt.claims', true)::jsonb ->> 'school_id', '')::uuid;
-   $$ LANGUAGE sql STABLE;
-   ```
-4. **Mandatory Tenant Foreign Key:** Every application table containing tenant-scoped data incorporates a mandatory `school_id UUID NOT NULL REFERENCES schools(id) ON DELETE CASCADE`.
+2. **Server-Side Tenant Context Resolution (`src/lib/tenant/context.ts`):**
+   * Authenticated identity is verified via `auth.getUser()`.
+   * Active memberships are queried directly from Supabase with RLS enforcement.
+   * Advisory preference cookie: `acadexa_active_school` (HttpOnly, SameSite=Lax, Secure in production).
+   * **Inviolable Invariant:** The cookie is only a preference. If the selected school does not match an `active` membership in PostgreSQL, the resolver automatically falls back to a verified active membership or returns a safe `no_school` state.
+3. **Database-Level RLS Helpers:**
+   * `public.is_active_school_member(lookup_school_id UUID)`: `SECURITY DEFINER` function with fixed `search_path`, returning whether `auth.uid()` has an `active` membership in `lookup_school_id`.
+   * `public.has_school_role(lookup_school_id UUID, allowed_roles TEXT[])`: `SECURITY DEFINER` function checking role permissions for `auth.uid()` within `lookup_school_id`.
+4. **Mandatory Tenant Isolation:** All tenant tables enable RLS and restrict SELECT access via `is_active_school_member(school_id)`. Direct user mutations on memberships and schools are prohibited.
 
 ---
 

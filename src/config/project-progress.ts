@@ -41,9 +41,9 @@ export interface ProjectProgressData {
 export const projectProgressData: ProjectProgressData = {
   projectName: "Acadexa",
   tagline: "Multi-Tenant School ERP SaaS (CBSE India)",
-  lastUpdated: "2026-11-22",
+  lastUpdated: "2026-11-23",
   currentPhaseId: "phase-1",
-  nextMilestoneId: "P1-M5",
+  nextMilestoneId: "P1-M6",
   phases: [
     {
       id: "phase-0",
@@ -161,16 +161,24 @@ export const projectProgressData: ProjectProgressData = {
         {
           id: "P1-M5",
           title: "Multi-School Tenant Context Resolution & Tenant Switcher",
-          status: "upcoming",
+          status: "completed",
+          completedAt: "2026-11-23",
           description:
-            "Resolve user school memberships, set active tenant cookie, and provide tenant switcher UI for multi-school staff.",
-          completedTasks: [],
-          pendingTasks: [
-            "Define tenant resolution service interface",
-            "Build interactive School Switcher modal for multi-school staff/parents",
-            "Persist active school_id in secure HTTP-only context cookie",
-            "Validate active tenant against user memberships on every mutation",
+            "Multi-tenant database schema (schools, school_memberships), PostgreSQL RLS policies, helper functions, server-side context resolution, and accessible school switcher component.",
+          completedTasks: [
+            "Created version-controlled migration (20261123000001_create_schools_and_memberships.sql)",
+            "Deployed schools and school_memberships tables with unique constraints, cascade deletion, and indexes",
+            "Implemented is_active_school_member() and has_school_role() SECURITY DEFINER functions with search_path protection",
+            "Configured and verified mandatory Row-Level Security (RLS) on both tenant tables",
+            "Built centralized server-side tenant resolver (getTenantContext, requireTenantContext, requireSchoolRole)",
+            "Implemented acadexa_active_school advisory cookie handling with database verification and fallback",
+            "Created secure server action switchActiveSchoolAction with membership validation and cache revalidation",
+            "Built accessible SchoolSwitcher UI supporting single-school, multi-school dropdown, and unafilliated states",
+            "Integrated tenant context into authenticated Dashboard AppShell",
+            "Conducted live database verification in Supabase confirming RLS isolation, role checks, and suspended status blocking",
+            "Committed locally as feat(phase-1): implement multi-school tenant context and authorization",
           ],
+          pendingTasks: [],
         },
         {
           id: "P1-M6",

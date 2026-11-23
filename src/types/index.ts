@@ -2,11 +2,18 @@
  * Common Type Definitions for Acadexa
  */
 
-export type UserRole = "principal" | "admin" | "teacher" | "student" | "parent";
+export type SchoolRole =
+  | "principal"
+  | "school_admin"
+  | "teacher"
+  | "student"
+  | "parent";
+
+export type UserRole = SchoolRole | "admin";
 
 export interface TenantContext {
   schoolId: string;
-  role: UserRole;
+  role: SchoolRole;
   schoolName: string;
 }
 

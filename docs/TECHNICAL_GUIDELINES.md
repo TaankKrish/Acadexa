@@ -51,7 +51,13 @@ Acadexa implements official `@supabase/ssr` patterns for Next.js 15:
   - Synchronizes refreshed cookies across request and response objects.
   - Intercepts unauthenticated navigation to protected paths (`/dashboard/*`) and issues HTTP 307 redirects to `/login`.
 * **Service Role Client:** Strictly restricted to background cron jobs or administrative provisioning scripts running in isolated server contexts. **Never** expose the service role key to the browser.
-* **Multi-Tenant Security Boundaries:** User identity (`auth.users`) is completely separate from school membership. Tenant context cannot be accepted from URL parameters; it must be verified against database records.
+* **Multi-Tenant Security Boundaries:** User identity (`auth.users`) is completely separate from school membership. Tenant context cannot be accepted from URL parameters or cookies without database verification (`src/lib/tenant/context.ts`).
+* **Tenant Context Resolution (`getTenantContext` / `requireTenantContext`):**
+  - Always uses server-verified `auth.getUser()`.
+  - Queries active memberships with `status = 'active'` directly from Supabase with RLS.
+  - Advisory selection cookie `acadexa_active_school` (HttpOnly, SameSite=Lax, Secure in production).
+  - Automatically falls back to a verified active membership if cookie is invalid, expired, or references an inaccessible school.
+  - Centralized role verification via `requireSchoolRole(['principal', 'school_admin'])`.
 
 ---
 
