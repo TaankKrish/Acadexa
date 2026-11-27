@@ -21,6 +21,14 @@
   }
 }
 
+/* Subtle blueprint grid pattern used in institutional sign-in */
+.bg-grid-pattern {
+  background-size: 32px 32px;
+  background-image: 
+    linear-gradient(to right, rgba(226, 232, 240, 0.6) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 232, 240, 0.6) 1px, transparent 1px);
+}
+
 /* Tabular figures for numerical mark sheets, rolls, and calculation registers */
 .tabular-nums {
   font-variant-numeric: tabular-nums;

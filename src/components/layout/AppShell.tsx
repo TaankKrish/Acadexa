@@ -5,6 +5,7 @@ import { Sidebar, type NavItem } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { ContentArea } from "@/components/layout/ContentArea";
+import type { AvailableSchoolMembership, SchoolRole } from "@/types/tenant";
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -14,6 +15,11 @@ export interface AppShellProps {
   navItems?: NavItem[];
   academicYear?: string;
   userInitials?: string;
+  userEmail?: string;
+  schoolId?: string;
+  schoolRole?: SchoolRole;
+  availableSchools?: AvailableSchoolMembership[];
+  breadcrumbs?: Array<{ label: string; href?: string }>;
   actions?: React.ReactNode;
   fullWidth?: boolean;
 }
@@ -24,8 +30,13 @@ export function AppShell({
   schoolName = "Acadexa CBSE School",
   role = "Administrator",
   navItems = [],
-  academicYear = "2026–2027",
+  academicYear,
   userInitials = "AD",
+  userEmail,
+  schoolId,
+  schoolRole,
+  availableSchools = [],
+  breadcrumbs,
   actions,
   fullWidth = false,
 }: AppShellProps) {
@@ -33,8 +44,15 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen bg-surface-canvas">
-      {/* Desktop Sidebar */}
-      <Sidebar schoolName={schoolName} role={role} navItems={navItems} />
+      {/* Desktop Sidebar (Light Theme) */}
+      <Sidebar
+        schoolName={schoolName}
+        role={role}
+        navItems={navItems}
+        schoolId={schoolId}
+        schoolRole={schoolRole}
+        availableSchools={availableSchools}
+      />
 
       {/* Mobile Drawer */}
       <MobileNav
@@ -45,12 +63,15 @@ export function AppShell({
       />
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
         <Header
           title={title}
           onMenuToggle={() => setMobileOpen(true)}
           academicYear={academicYear}
           userInitials={userInitials}
+          userEmail={userEmail}
+          userRole={role}
+          breadcrumbs={breadcrumbs}
           actions={actions}
         />
         <ContentArea fullWidth={fullWidth}>{children}</ContentArea>

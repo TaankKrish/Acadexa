@@ -1,6 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+  weight: ["500", "600", "700", "800"],
+});
 
 export const metadata: Metadata = {
   title: {
@@ -35,8 +49,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full scroll-smooth">
-      <body className="flex min-h-screen flex-col bg-surface-canvas selection:bg-brand-indigo selection:text-white">
+    <html lang="en" className={`h-full scroll-smooth ${inter.variable} ${plusJakarta.variable}`}>
+      <body className="flex min-h-screen flex-col bg-surface-canvas selection:bg-brand-indigo selection:text-white font-sans">
         {children}
       </body>
     </html>
