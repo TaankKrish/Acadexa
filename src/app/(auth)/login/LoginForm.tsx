@@ -93,7 +93,7 @@ export function LoginForm({ redirectTo, callbackError }: LoginFormProps) {
         </div>
 
         {/* Auth Form */}
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form onSubmit={handleSubmit} method="POST" action="/login" className="space-y-4" noValidate>
           {error && (
             <Alert variant="danger">
               <AlertDescription>{error}</AlertDescription>

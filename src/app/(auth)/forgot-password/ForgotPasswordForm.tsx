@@ -96,7 +96,7 @@ export function ForgotPasswordForm() {
       </CardHeader>
 
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form onSubmit={handleSubmit} method="POST" action="/forgot-password" className="space-y-4" noValidate>
           {error && (
             <Alert variant="danger">
               <AlertDescription>{error}</AlertDescription>
